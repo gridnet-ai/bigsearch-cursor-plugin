@@ -1,6 +1,6 @@
 {
   "name": "publishtoai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Publish to AI — npx publishtoai",
   "license": "MIT",
   "publishConfig": {
@@ -23,7 +23,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@publishtoai/cli": "^1.0.0"
+    "@publishtoai/cli": "^1.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
