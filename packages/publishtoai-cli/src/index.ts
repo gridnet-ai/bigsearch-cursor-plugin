@@ -17,6 +17,7 @@ import { discoverWeb4PageFiles } from './discover.js';
 import { die, hint, printPublishError, printPublishSuccess, printValidateResult } from './output.js';
 import { localValidate, readWeb4PageFile, slugFromPage } from './validate-local.js';
 import { runVerifySecure } from './verify-domain.js';
+import { runStorePublish, runStoreStatus } from './store.js';
 
 const DEFAULT_FILE = './web4page.json';
 
@@ -257,8 +258,8 @@ async function runDoctor(file: string): Promise<void> {
 
 program
   .name('publishtoai')
-  .description('BigSearch AI — publish your business to the IRL index')
-  .version('1.0.0');
+  .description('Publish to AI — page (IRL) or app (Store)')
+  .version('1.1.0');
 
 program.command('init').description('Scaffold web4page.json in the current directory').action(writeInitScaffold);
 
@@ -338,5 +339,44 @@ program
       apiKey,
     });
   });
+
+const storeCmd = program
+  .command('store')
+  .description('Publish app to Store (AI Web Hosting) — connect → build → push; never a manual zip step');
+
+storeCmd
+  .command('status')
+  .description('Poll Store hosting / verify status for a slug')
+  .requiredOption('--slug <slug>', 'Store app slug')
+  .action(async (opts: { slug: string }) => {
+    await runStoreStatus(opts.slug);
+  });
+
+storeCmd
+  .option('--dir <path>', 'Built AI Web App client folder (dist/build/www)')
+  .option('--slug <slug>', 'Store slug (kebab-case)')
+  .option('--title <title>', 'Listing title')
+  .option('--version <version>', 'Build version label')
+  .option('--backend-origin <url>', 'Optional publisher API origin (https)')
+  .option('--blurb <text>', 'Short Store listing blurb')
+  .action(
+    async (opts: {
+      dir?: string;
+      slug?: string;
+      title?: string;
+      version?: string;
+      backendOrigin?: string;
+      blurb?: string;
+    }) => {
+      await runStorePublish({
+        dir: opts.dir,
+        slug: opts.slug,
+        title: opts.title,
+        version: opts.version,
+        backendOrigin: opts.backendOrigin,
+        blurb: opts.blurb,
+      });
+    },
+  );
 
 program.parse();

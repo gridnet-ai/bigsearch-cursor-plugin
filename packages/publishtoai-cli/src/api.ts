@@ -1,4 +1,4 @@
-import { irlApiUrl, requireApiKey } from './config.js';
+import { irlApiUrl, requireApiKey, storeUploadApiUrl, storeStatusApiUrl } from './config.js';
 import type { ValidateResult } from './validate-local.js';
 
 export type VerifyDomainResponse = {
@@ -168,4 +168,94 @@ export function mapValidateToRemote(data: RemoteValidateResponse): ValidateResul
 
 export function getApiKeyOrExit(): string {
   return requireApiKey();
+}
+
+export type StoreUploadSession = {
+  ok?: boolean;
+  slug?: string;
+  version?: string;
+  uploadUrl?: string;
+  storeUrl?: string;
+  statusUrl?: string;
+  error?: string;
+  hint?: string;
+  note?: string;
+};
+
+export type StoreHostedStatus = {
+  ok?: boolean;
+  slug?: string;
+  version?: string | null;
+  provisionStatus?: string;
+  checkStatus?: string;
+  checkReport?: string | null;
+  provisionError?: string | null;
+  hostedUrl?: string | null;
+  storeUrl?: string;
+  ready?: boolean;
+  error?: string;
+  hint?: string;
+};
+
+export async function createStoreUploadSession(
+  body: {
+    slug: string;
+    title: string;
+    version?: string;
+    backendOrigin?: string;
+    blurb?: string;
+    iconUrl?: string;
+    coverUrl?: string;
+  },
+  apiKey: string,
+): Promise<StoreUploadSession> {
+  const res = await fetch(storeUploadApiUrl(), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+    },
+    body: JSON.stringify(body),
+  });
+  const data = await parseJson<StoreUploadSession>(res);
+  if (!res.ok) {
+    return {
+      ...data,
+      ok: false,
+      error: data.error || `HTTP ${res.status}`,
+    };
+  }
+  return { ...data, ok: true };
+}
+
+export async function putStoreBuild(
+  uploadUrl: string,
+  bytes: Buffer,
+): Promise<{ ok: boolean; status: number; error?: string }> {
+  const res = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/zip' },
+    body: new Uint8Array(bytes),
+  });
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    return { ok: false, status: res.status, error: text.slice(0, 200) || `HTTP ${res.status}` };
+  }
+  return { ok: true, status: res.status };
+}
+
+export async function getStoreHostedStatus(
+  slug: string,
+  apiKey: string,
+): Promise<StoreHostedStatus> {
+  const url = `${storeStatusApiUrl()}?slug=${encodeURIComponent(slug)}`;
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: { 'x-api-key': apiKey },
+  });
+  const data = await parseJson<StoreHostedStatus>(res);
+  if (!res.ok) {
+    return { ...data, error: data.error || `HTTP ${res.status}` };
+  }
+  return data;
 }

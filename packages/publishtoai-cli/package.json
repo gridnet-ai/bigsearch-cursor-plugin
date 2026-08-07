@@ -1,7 +1,7 @@
 {
   "name": "@publishtoai/cli",
-  "version": "1.0.0",
-  "description": "Publish to AI — CLI for the Big Search IRL registry (npx publishtoai)",
+  "version": "1.1.0",
+  "description": "Publish to AI — CLI for page (IRL) and app (Store) destinations (npx publishtoai)",
   "license": "MIT",
   "publishConfig": {
     "access": "public"

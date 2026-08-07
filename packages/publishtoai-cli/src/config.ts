@@ -49,6 +49,19 @@ export function irlApiUrl(pathSuffix: string): string {
   return `${base}/api/v1/irl${suffix}`;
 }
 
+/** Store hosted upload (Cloud Functions on bigsearch-fd03f). Override with STORE_UPLOAD_URL. */
+export function storeUploadApiUrl(): string {
+  const env = process.env.STORE_UPLOAD_URL?.trim();
+  if (env) return env.replace(/\/+$/, '');
+  return 'https://us-east1-bigsearch-fd03f.cloudfunctions.net/uploadStoreHostedBuild';
+}
+
+export function storeStatusApiUrl(): string {
+  const env = process.env.STORE_STATUS_URL?.trim();
+  if (env) return env.replace(/\/+$/, '');
+  return 'https://us-east1-bigsearch-fd03f.cloudfunctions.net/getStoreHostedStatus';
+}
+
 export function requireApiKey(): string {
   const env = process.env.BIGSEARCH_API_KEY?.trim();
   if (env) return env;
